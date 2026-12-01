@@ -7,7 +7,7 @@ def reportes_hoy_pedidos():
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM ventas
-                   WHERE DATE(fecha) = CURRENT_DATE AND estado <> 'Cancelado'
+                   WHERE DATE(fecha_entrega) = CURRENT_DATE AND estado = 'Entregado'
                    """)
     filas = cursor.fetchone()
     conn.close()
@@ -24,7 +24,7 @@ def productos_vendidos():
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE DATE(v.fecha) = CURRENT_DATE AND v.estado <> 'Cancelado'
+                    WHERE DATE(v.fecha_entrega) = CURRENT_DATE AND v.estado = 'Entregado'
                     GROUP BY p.nombre
                     
                     UNION ALL
@@ -35,7 +35,7 @@ def productos_vendidos():
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE DATE(m.fecha) = CURRENT_DATE AND m.estado <> 'Cancelado'
+                    WHERE DATE(m.fecha_envio) = CURRENT_DATE AND m.estado <> 'Cancelado'
                     GROUP BY p.nombre) t
                     GROUP BY nombre
                     ORDER BY vendidos DESC
@@ -54,7 +54,7 @@ def ganancias_pedidos():
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE DATE(v.fecha) = CURRENT_DATE AND v.estado <> 'Cancelado'
+                    WHERE DATE(v.fecha_entrega) = CURRENT_DATE AND v.estado = 'Entregado'
                    """)
     filas = cursor.fetchone()
     conn.close()
@@ -66,7 +66,7 @@ def reportes_hoy_mensajerias():
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM mensajerias
-                   WHERE DATE(fecha) = CURRENT_DATE AND estado <> 'Cancelado'
+                   WHERE DATE(fecha_envio) = CURRENT_DATE AND estado <> 'Cancelado'
                    """)
     filas = cursor.fetchone()
     conn.close()
@@ -82,7 +82,7 @@ def ganancias_mensajerias():
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE DATE(m.fecha) = CURRENT_DATE AND m.estado <> 'Cancelado'
+                    WHERE DATE(m.fecha_envio) = CURRENT_DATE AND m.estado <> 'Cancelado'
                    """)
     filas = cursor.fetchone()
     conn.close()
@@ -94,7 +94,7 @@ def reportes_fecha_pedidos(fecha):
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM ventas
-                   WHERE DATE(fecha) = %s AND estado <> 'Cancelado'
+                   WHERE DATE(fecha_entrega) = %s AND estado = 'Entregado'
                    """, (fecha,))
     filas = cursor.fetchone()
     conn.close()
@@ -111,7 +111,7 @@ def productos_fecha_vendidos(fecha):
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE DATE(v.fecha) = %s AND v.estado <> 'Cancelado'
+                    WHERE DATE(v.fecha_entrega) = %s AND v.estado = 'Entregado'
                     GROUP BY p.nombre
                     
                     UNION ALL
@@ -122,7 +122,7 @@ def productos_fecha_vendidos(fecha):
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE DATE(m.fecha) = %s AND m.estado <> 'Cancelado'
+                    WHERE DATE(m.fecha_envio) = %s AND m.estado <> 'Cancelado'
                     GROUP BY p.nombre) t
                     GROUP BY nombre
                     ORDER BY vendidos DESC
@@ -141,7 +141,7 @@ def ganancias_fecha_pedidos(fecha):
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE DATE(v.fecha) = %s AND v.estado <> 'Cancelado'
+                    WHERE DATE(v.fecha_entrega) = %s AND v.estado = 'Entregado'
                    """, (fecha,))
     filas = cursor.fetchone()
     conn.close()
@@ -153,7 +153,7 @@ def reportes_fecha_mensajerias(fecha):
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM mensajerias
-                   WHERE DATE(fecha) = %s AND estado <> 'Cancelado'
+                   WHERE DATE(fecha_envio) = %s AND estado <> 'Cancelado'
                    """, (fecha,))
     filas = cursor.fetchone()
     conn.close()
@@ -169,7 +169,7 @@ def ganancias_fecha_mensajerias(fecha):
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE DATE(m.fecha) = %s AND m.estado <> 'Cancelado'
+                    WHERE DATE(m.fecha_envio) = %s AND m.estado <> 'Cancelado'
                    """, (fecha,))
     filas = cursor.fetchone()
     conn.close()
@@ -181,7 +181,7 @@ def reportes_entre_pedidos(fecha_in, fecha_fin):
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM ventas
-                   WHERE (fecha BETWEEN %s AND %s) AND estado <> 'Cancelado'
+                   WHERE (fecha_entrega BETWEEN %s AND %s) AND estado = 'Entregado'
                    """, (fecha_in, fecha_fin,))
     filas = cursor.fetchone()
     conn.close()
@@ -198,7 +198,7 @@ def productos_entre_vendidos(fecha_in, fecha_fin):
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE (v.fecha BETWEEN %s AND %s) AND v.estado <> 'Cancelado'
+                    WHERE (v.fecha_entrega BETWEEN %s AND %s) AND v.estado = 'Entregado'
                     GROUP BY p.nombre
                     
                     UNION ALL
@@ -209,7 +209,7 @@ def productos_entre_vendidos(fecha_in, fecha_fin):
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE (m.fecha BETWEEN %s AND %s) AND m.estado <> 'Cancelado'
+                    WHERE (m.fecha_envio BETWEEN %s AND %s) AND m.estado <> 'Cancelado'
                     GROUP BY p.nombre) t
                     GROUP BY nombre
                     ORDER BY vendidos DESC
@@ -228,7 +228,7 @@ def ganancias_entre_pedidos(fecha_in, fecha_fin):
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE (v.fecha BETWEEN %s AND %s) AND v.estado <> 'Cancelado'
+                    WHERE (v.fecha_entrega BETWEEN %s AND %s) AND v.estado = 'Entregado'
                    """, (fecha_in, fecha_fin,))
     filas = cursor.fetchone()
     conn.close()
@@ -240,7 +240,7 @@ def reportes_entre_mensajerias(fecha_in, fecha_fin):
     cursor.execute("""
                    SELECT COALESCE(SUM(total),0) AS total_dia, COUNT(*) cantidad
                    FROM mensajerias
-                   WHERE (fecha BETWEEN %s AND %s) AND estado <> 'Cancelado'
+                   WHERE (fecha_envio BETWEEN %s AND %s) AND estado <> 'Cancelado'
                    """, (fecha_in, fecha_fin,))
     filas = cursor.fetchone()
     conn.close()
@@ -256,7 +256,7 @@ def ganancias_entre_mensajerias(fecha_in, fecha_fin):
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE (m.fecha BETWEEN %s AND %s)  AND m.estado <> 'Cancelado'
+                    WHERE (m.fecha_envio BETWEEN %s AND %s)  AND m.estado <> 'Cancelado'
                    """, (fecha_in, fecha_fin,))
     filas = cursor.fetchone()
     conn.close()
@@ -273,7 +273,7 @@ def productos_ganan_mas(fecha_in, fecha_fin):
                     ON dv.producto_id = p.producto_id
                     JOIN ventas v
                     ON dv.venta_id = v.venta_id
-                    WHERE (v.fecha BETWEEN %s AND %s) AND v.estado <> 'Cancelado'
+                    WHERE (v.fecha_entrega BETWEEN %s AND %s) AND v.estado = 'Entregado'
                     GROUP BY p.nombre
                     
                     UNION ALL
@@ -284,7 +284,7 @@ def productos_ganan_mas(fecha_in, fecha_fin):
                     ON dm.producto_id = p.producto_id
                     JOIN mensajerias m
                     ON dm.mensajeria_id = m.mensajeria_id
-                    WHERE (m.fecha BETWEEN %s AND %s) AND m.estado <> 'Cancelado'
+                    WHERE (m.fecha_envio BETWEEN %s AND %s) AND m.estado <> 'Cancelado'
                     GROUP BY p.nombre) t
                     GROUP BY nombre
                     ORDER BY ganancias DESC

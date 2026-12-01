@@ -42,7 +42,8 @@ def crear_tablas():
                             costo_mensajeria NUMERIC(10,2) NOT NULL DEFAULT 0,
                             total NUMERIC(10,2) NOT NULL CHECK(total > 0),
                             fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                            mensajero_id INT REFERENCES mensajeros(mensajero_id)
+                            mensajero_id INT REFERENCES mensajeros(mensajero_id),
+                            fecha_envio TIMESTAMP NULL
                         );
 
                         CREATE TABLE IF NOT EXISTS detalle_mensajerias(
@@ -65,7 +66,8 @@ def crear_tablas():
                                 )
                             ),
                             total NUMERIC(10,2) NOT NULL CHECK(total > 0),
-                            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            fecha_entrega TIMESTAMP NULL
                         );
 
                         CREATE TABLE IF NOT EXISTS detalle_ventas(

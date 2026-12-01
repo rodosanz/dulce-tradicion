@@ -56,7 +56,7 @@ def opcion_compra(productos_compra=None, es_actualizar=False, compra_id=None):
             productos_compra.clear()
             return
         elif opcion == "E":
-            productos_gui.editar_producto_pedidos(productos_compra)
+            productos_gui.editar_producto_pedidos(productos_compra, es_venta)
         elif opcion == "X":
             productos_gui.eliminar_producto_pedidos(productos_compra)
         elif opcion == "C":
@@ -147,7 +147,16 @@ def eliminar_compra():
         print("\nID invalido")
         input("\nEnter para salir")
         return
+    
     if compras.buscar_compra(compra_id):
+        productos_compra = compras.listar_detalle_compra(compra_id)
+        for producto in productos_compra:
+            stock = productos.buscar_stock(producto[0])[0]
+            productos.actualizar_producto(
+                producto[0],
+                'stock',
+                stock - producto[5]
+            )
         compras.eliminar_detalle_compra(compra_id)
         compras.eliminar_compra(compra_id)
         print("\nCompra eliminada correctamente")

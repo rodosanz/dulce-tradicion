@@ -98,8 +98,11 @@ def mostrar_menu_pedidos(pedidos_pendientes, mensajerias_pendientes):
     print(Fore.CYAN + "──────────────────────────────────────")
         
     print(Fore.BLUE + "[1] Crear pedido")
-    print(Fore.MAGENTA + "[2] Gestionar pedidos")
-    print(Fore.YELLOW + "[3] Ver pendientes")
+    print(Fore.MAGENTA + "[2] Ver pendientes")
+    print(Fore.YELLOW + "[3] Ver detalle de pedido")
+    print(Fore.GREEN + "[4] Editar pedido")
+    print(Fore.CYAN + "[5] Gestionar pedidos")
+    print(Fore.LIGHTBLUE_EX + "[6] Cambiar estado")
     print()
     print(Fore.RED + "[0] Volver al menú principal")
     print()
@@ -119,9 +122,15 @@ def menu_principal_pedidos():
         if opcion == "1":
             pedidos_gui.opcion_pedido()
         elif opcion == "2":
-            pedidos_gui.opcion_gestionar()
+            pedidos_gui.lista_pedidos_pendientes()
         elif opcion == "3":
-            pedidos_gui.lista_pedidos_pendientes()    
+            pedidos_gui.lista_detalle_pedido() 
+        elif opcion == "4":
+            pedidos_gui.editar_pedido()
+        elif opcion == "5":
+            pedidos_gui.opcion_gestionar()
+        elif opcion == "6":
+            pedidos_gui.estado_pedido()               
         elif opcion == "0":
             return
         else:
@@ -387,11 +396,12 @@ def mostrar_menu_mensajeria(pedidos_pendientes, mensajerias_pendientes):
     print(Fore.CYAN + "──────────────────────────────────────")
         
     print(Fore.BLUE + "[1] Crear mensajeria")
-    print(Fore.MAGENTA + "[2] Gestionar mensajerias")
-    print(Fore.YELLOW + "[3] Ver pendientes")
-    print(Fore.GREEN + "[4] Ver enviadas")
-    print(Fore.CYAN + "[5] Ver detalle de mensajeria")
-    print(Fore.LIGHTBLUE_EX + "[6] Cambiar estado")
+    print(Fore.MAGENTA + "[2] Ver pendientes")
+    print(Fore.YELLOW + "[3] Ver enviadas")
+    print(Fore.GREEN + "[4] Ver detalle de mensajeria")
+    print(Fore.CYAN + "[5] Editar mensajeria")
+    print(Fore.LIGHTBLUE_EX + "[6] Gestionar mensajerias")
+    print(Fore.LIGHTMAGENTA_EX + "[7] Cambiar estado")
 
     print()
     print(Fore.RED + "[0] Volver al menú principal")
@@ -412,15 +422,17 @@ def menu_mensajerias():
         if opcion == "1":
             mensajerias_gui.opcion_mensajeria()
         elif opcion == "2":
-            mensajerias_gui.opcion_gestionar()
+            mensajerias_gui.lista_mensajerias_pendientes()
         elif opcion == "3":
-            mensajerias_gui.lista_mensajerias_pendientes()  
+            mensajerias_gui.lista_mensajerias_enviadas()  
         elif opcion == "4":
-            mensajerias_gui.lista_mensajerias_enviadas()
+            mensajerias_gui.lista_detalle_mensajeria()
         elif opcion == "5":
-            mensajerias_gui.lista_detalle_mensajeria()  
+            mensajerias_gui.editar_mensajeria()  
         elif opcion == "6":
-            mensajerias_gui.cambiar_estado()              
+            mensajerias_gui.opcion_gestionar()    
+        elif opcion == "7":
+            mensajerias_gui.cambiar_estado()          
         elif opcion == "0":
             return
         else:

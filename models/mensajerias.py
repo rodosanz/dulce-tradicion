@@ -188,3 +188,12 @@ def buscar_mensajeria(mensajeria_id):
     filas = cursor.fetchone()
     conn.close()
     return filas
+
+def actualizar_fecha_envio(mensajeria_id):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute(f"""
+                   UPDATE mensajerias SET fecha_envio = CURRENT_TIMESTAMP WHERE mensajeria_id = %s
+                   """, (mensajeria_id,))
+    conn.commit()
+    conn.close() 

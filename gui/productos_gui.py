@@ -42,7 +42,7 @@ def agregar_producto(productos_pedido, es_venta=True):
         input("Enter para continuar")  
         return      
     if cantidad > 0:
-        if cantidad <= productos.buscar_stock(producto[0])[0] and es_venta:
+        if es_venta and cantidad <= productos.buscar_stock(producto[0])[0]:
             producto.append(cantidad)
         elif not es_venta:
             producto.append(cantidad)
@@ -77,7 +77,7 @@ def agregar_producto(productos_pedido, es_venta=True):
     productos_pedido.append(producto)
     return producto   
 
-def editar_producto_pedidos(products):
+def editar_producto_pedidos(products, es_venta=True):
     try:
         num_producto = int(input("Seleccione el producto a editar: "))
     except ValueError:
@@ -99,7 +99,7 @@ def editar_producto_pedidos(products):
         print("Cantidad no valida")
         input("Presione Enter para continuar")
         return  
-    if cantidad > product[3]:
+    if es_venta and cantidad > product[3]:
         print("\nCantidad no disponible")
         print("Cantidad debe ser menor que el stock")
         input("\nPresione Enter para continuar")

@@ -188,6 +188,7 @@ def cambiar_estado():
         mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Enviado')
         mensajero = mensajeros_gui.buscar_mensajero(True)
         mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])
+        mensajerias.actualizar_fecha_envio(mensajeria_id)
     elif select == "3":
         mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')
         if not mensajeria_estado[6]:
@@ -238,15 +239,18 @@ Precio de mensajeria: {cliente[5]}""")
     
     lista_detalle = mensajerias.listar_detalle_mensajerias(mensajeria_id)
     lista = []
+    total = 0
     for detalle in lista_detalle:
         producto_id, nombre, precio, stock, precio_compra, cantidad = detalle
         subtotal = cantidad * precio
+        total += subtotal
         lista.append([producto_id, nombre, cantidad, precio, subtotal])
     print(tabulate( 
         lista,
         headers=['Producto_ID', 'Nombre', 'Cantidad', 'Precio_Unitario', 'Subtotal'],
         tablefmt='rounded_grid'
     ))
+    print("\nTotal: $", total)
     input("\nEnter para salir")
 
 #==================================================================================
@@ -271,7 +275,6 @@ def gestionar_mensajeria(pedidos_pendientes, mensajerias_pendientes):
     print(Fore.BLUE + "[1] Ver todas mensajerias")
     print(Fore.MAGENTA + "[2] Ver ultimas mensajerias")
     print(Fore.YELLOW + "[3] Ver mensajeria por cliente")
-    print(Fore.GREEN + "[4] Editar mensajeria")
     print()
     print(Fore.RED + "[0] Volver")
     print()
@@ -292,8 +295,6 @@ def opcion_gestionar():
             ultimos_mensajerias()
         elif opcion == "3":
             lista_mensajerias_cliente()
-        elif opcion == "4":
-            editar_mensajeria()
         elif opcion == "0":
             return
         else:

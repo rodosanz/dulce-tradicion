@@ -37,13 +37,11 @@ def guardar_pedido(productos_pedido):
                     productos.actualizar_producto(producto[0], 'stock', stock)                   
                     pedidos.crear_detalle_pedido(venta_id, producto[0], producto[5], producto[2], producto[4]) 
                     movimientos.crear_movimiento_inventario(producto[0], 'Venta', venta_id, -producto[5], None)
-
             else:
-                print("Pedido cancelado")
-                input("Presione Enter para continuar")
-                return                    
+                return True              
     else:
         venta_id = pedidos.crear_pedido(None, 'Entregado', total)
+        pedidos.actualizar_fecha_entrega(venta_id)
         for producto in productos_pedido:           
             stock = productos.buscar_stock(producto[0])[0]
             stock -= producto[5]   
@@ -96,7 +94,9 @@ def opcion_pedido(productos_pedido=None, es_actualizar=False, pedido_id=None):
             if es_actualizar:
                 guardar_actualizacion_pedido(productos_pedido, pedido_id)
             else:
-                guardar_pedido(productos_pedido)
+                no_cliente = guardar_pedido(productos_pedido)
+                if no_cliente:
+                    continue
             productos_pedido.clear()
             break
         elif opcion == "E":
@@ -129,9 +129,6 @@ def gestionar_pedido(pedidos_pendientes, mensajerias_pendientes):
         
     print(Fore.BLUE + "[1] Ver todos pedido")
     print(Fore.MAGENTA + "[2] Ver ultimos pedidos")
-    print(Fore.YELLOW + "[3] Ver detalle de pedido")
-    print(Fore.GREEN + "[4] Editar pedido")
-    print(Fore.CYAN + "[5] Cambiar estado")
     print()
     print(Fore.RED + "[0] Volver")
     print()
@@ -150,12 +147,6 @@ def opcion_gestionar():
             lista_pedidos()
         elif opcion == "2":
             ultimos_pedidos()
-        elif opcion == "3":
-            lista_detalle_pedido()
-        elif opcion == "4":
-            editar_pedido()
-        elif opcion == "5":
-            estado_pedido()
         elif opcion == "0":
             return
         else:
@@ -199,15 +190,18 @@ Precio de mensajeria: {cliente[5]}""")
     
     lista_detalle = pedidos.listar_detalle_pedidos(pedido_id)
     lista = []
+    total = 0
     for detalle in lista_detalle:
         producto_id, nombre, precio, stock, precio_compra, cantidad = detalle
         subtotal = cantidad * precio
+        total += subtotal
         lista.append([producto_id, nombre, cantidad, precio, subtotal])
     print(tabulate( 
         lista,
         headers=['Producto_ID', 'Nombre', 'Cantidad', 'Precio_Unitario', 'Subtotal'],
         tablefmt='rounded_grid'
     ))
+    print("\nTotal: $", total)
     input("\nEnter para salir")
     
 def ultimos_pedidos():
@@ -330,6 +324,7 @@ def estado_pedido():
         pedidos.actualizar_pedido(pedido_id, 'estado', 'Reservado')
     elif estado == "2":
         pedidos.actualizar_pedido(pedido_id, 'estado', 'Entregado')
+        pedidos.actualizar_fecha_entrega(pedido_id)
     elif estado == "3":   
         pedidos.actualizar_pedido(pedido_id, 'estado', 'Cancelado') 
         productos_originales = pedidos.listar_detalle_pedidos(pedido_id)

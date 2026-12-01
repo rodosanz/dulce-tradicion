@@ -124,3 +124,12 @@ def buscar_pedido(pedido_id):
     pedido = cursor.fetchone()
     conn.close()
     return pedido
+
+def actualizar_fecha_entrega(venta_id):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute(f"""
+                   UPDATE ventas SET fecha_entrega = CURRENT_TIMESTAMP WHERE venta_id = %s
+                   """, (venta_id,))
+    conn.commit()
+    conn.close()
