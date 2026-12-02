@@ -49,7 +49,11 @@ def opcion_mensajeria(productos_mensajeria=None, es_actualizar=False, mensajeria
     if not es_actualizar:
         cliente = clientes_gui.buscar_info_cliente()
         if not cliente:
-            return
+            id_cliente = clientes_gui.agregar_cliente()
+            if id_cliente:
+                cliente = clientes.buscar_cliente_id(id_cliente)
+            else:
+                return
     else:
         cliente_id = mensajerias.buscar_mensajeria(mensajeria_id)[1]
         cliente = clientes.buscar_cliente_id(cliente_id)

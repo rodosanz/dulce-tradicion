@@ -6,6 +6,7 @@ def limpiar():
     
 def agregar_cliente():
     limpiar()
+    print("\nAgregando nuevo cliente ...\n")
     telefono = input("Telefono del cliente: ")
     if not telefono:
         print("\nDebe introducir un telefono")
