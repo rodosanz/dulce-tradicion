@@ -124,14 +124,17 @@ def ver_detalle_compra():
     if compras.buscar_compra(compra_id):
         lista_detalles = compras.listar_detalle_compra(compra_id)
         lista_compra = []
+        total = 0
         for detalle in lista_detalles:
             producto_id, producto, precio_venta, stock, precio_compra, cantidad = detalle
+            total += cantidad * precio_compra
             lista_compra.append([producto, cantidad, precio_compra, cantidad * precio_compra])
         print(tabulate(
             lista_compra,
             headers=['Producto', 'Cantidad', 'Precio_Compra', 'Subtotal'],
             tablefmt='rounded_grid'
         ))
+        print("\nTotal: $", total)
         input("\nEnter para salir")
         return
     else:
