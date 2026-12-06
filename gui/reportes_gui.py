@@ -6,15 +6,56 @@ from datetime import datetime
 def limpiar():
     print("\033[H\033[J", end="")
 
-def historial():
+def movimientos_hoy():
     limpiar() 
-    lista_movimientos = movimientos.listar_movimientos_inventario()
+    lista_movimientos = movimientos.listar_movimientos_hoy()
     print(tabulate(
         lista_movimientos,
         headers=['Inventario_ID', 'Producto', 'Tipo', 'Referencia', 'Cantidad', 'Observaciones', 'Fecha'],
         tablefmt='rounded_grid'
     ))
     input("\nEnter para salir")
+
+def movimientos_fecha():
+    limpiar()
+    fecha = input("Ingresa fecha (DD/MM/AAAA): ")
+    try:
+        fecha = datetime.strptime(fecha, "%d/%m/%Y").date()
+    except ValueError:
+        print("Fecha invalida")
+        input("\nEnter para salir")
+        return
+    lista_movimientos = movimientos.listar_movimientos_fecha(fecha)
+    print(tabulate(
+        lista_movimientos,
+        headers=['Inventario_ID', 'Producto', 'Tipo', 'Referencia', 'Cantidad', 'Observaciones', 'Fecha'],
+        tablefmt='rounded_grid'
+    ))
+    input("\nEnter para salir")
+  
+def movimientos_entre():
+    limpiar() 
+    fecha_in = input("Ingresa fecha inicial (DD/MM/AAAA): ")
+    try:
+        fecha_in = datetime.strptime(fecha_in, "%d/%m/%Y").date()
+    except ValueError:
+        print("Fecha invalida")
+        input("\nEnter para salir")
+        return
+    fecha_fin = input("Ingresa fecha final (DD/MM/AAAA): ")
+    try:
+        fecha_fin = datetime.strptime(fecha_fin, "%d/%m/%Y").date()
+    except ValueError:
+        print("Fecha invalida")
+        input("\nEnter para salir")
+        return
+    lista_movimientos = movimientos.listar_movimientos_entre(fecha_in, fecha_fin)
+    print(tabulate(
+        lista_movimientos,
+        headers=['Inventario_ID', 'Producto', 'Tipo', 'Referencia', 'Cantidad', 'Observaciones', 'Fecha'],
+        tablefmt='rounded_grid'
+    ))
+    input("\nEnter para salir") 
     
 def reportes_hoy():
     limpiar()

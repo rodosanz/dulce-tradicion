@@ -521,7 +521,9 @@ def mostrar_menu_reportes(pedidos_pendientes, mensajerias_pendientes):
     print(Fore.MAGENTA + "[2] Reporte de una fecha")
     print(Fore.YELLOW + "[3] Reporte entre fechas")
     print(Fore.GREEN + "[4] Productos que mas ganancias generan")
-    print(Fore.CYAN + "[5] Historial de movimientos de inventario")
+    print(Fore.CYAN + "[5] Movimientos de inventario de hoy")
+    print(Fore.LIGHTBLUE_EX + "[6] Movimientos de inventario de una fecha")
+    print(Fore.LIGHTMAGENTA_EX + "[7] Movimientos de inventario entre fechas")
     print(Fore.RED + "[0] ❌ Salir")
 
 
@@ -550,7 +552,13 @@ def menu_reportes():
             reportes_gui.productos_ganacias()
             
         elif opcion == "5":
-            reportes_gui.historial()           
+            reportes_gui.movimientos_hoy() 
+            
+        elif opcion == "6":
+            reportes_gui.movimientos_fecha()
+            
+        elif opcion == "7":
+            reportes_gui.movimientos_entre()
 
         elif opcion == "0":
             return
