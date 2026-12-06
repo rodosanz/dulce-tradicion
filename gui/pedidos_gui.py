@@ -321,6 +321,14 @@ def estado_pedido():
     print()
     estado = input("Seleccione un estado: ")
     if estado == "1":
+        if not pedidos.buscar_pedido(pedido_id)[2]:
+            telefono = input("\nIntroduzca el telefono del cliente: ")
+            cliente = clientes.buscar_cliente(telefono)
+            if not cliente:
+                print("\nCliente no encontrado")
+                input("\nEnter para salir")
+                return
+            pedidos.actualizar_pedido(pedido_id, 'cliente_id', cliente[0])       
         pedidos.actualizar_pedido(pedido_id, 'estado', 'Reservado')
     elif estado == "2":
         pedidos.actualizar_pedido(pedido_id, 'estado', 'Entregado')
