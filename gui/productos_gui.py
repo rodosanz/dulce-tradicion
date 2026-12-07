@@ -260,14 +260,13 @@ def editar_producto():
                 print("\nError debe introducir un numero")
                 input("\nEnter para salir") 
                 return
-            if stock > 0:
-                obs = input("\nIntroduzca el motivo de la actualizacion: ")
-                stock_actual = productos.buscar_stock(producto_actualizar[0])[0]
+            stock_actual = productos.buscar_stock(producto_actualizar[0])[0]
+            if stock > 0 and stock <= stock_actual:
+                obs = input("\nIntroduzca el motivo de la actualizacion: ")              
                 productos.actualizar_producto(producto_actualizar[0], 'stock', stock_actual - stock) 
-                movimientos.crear_movimiento_inventario(producto_actualizar[0], 'Ajuste', None, -stock, obs)
-    
+                movimientos.crear_movimiento_inventario(producto_actualizar[0], 'Ajuste', None, -stock, obs)   
             else:
-                print("\nLa cantidad debe ser positiva")
+                print("\nCantidad no valida")
                 input("\nEnter para salir")  
                 return 
         else:
