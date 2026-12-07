@@ -189,15 +189,27 @@ def cambiar_estado():
     if select == "1":
         mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Pendiente')
     elif select == "2":
-        mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Enviado')
         mensajero = mensajeros_gui.buscar_mensajero(True)
-        mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])
-        mensajerias.actualizar_fecha_envio(mensajeria_id)
+        if mensajero:
+            mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Enviado')
+            mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])
+            mensajerias.actualizar_fecha_envio(mensajeria_id)
+        else:
+            print("\nOperacion cancelada")
+            input("\nEnter para salir")
+            return   
     elif select == "3":
-        mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')
         if not mensajeria_estado[6]:
             mensajero = mensajeros_gui.buscar_mensajero(True)
-            mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])           
+            if mensajero:
+                mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])
+                mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')
+            else:
+                print("\nOperacion cancelada")
+                input("\nEnter para salir")
+                return   
+        else:
+            mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')                      
     elif select == "4":
         mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Cancelado')
         productos_mensajeria = mensajerias.listar_detalle_mensajerias(mensajeria_id)
