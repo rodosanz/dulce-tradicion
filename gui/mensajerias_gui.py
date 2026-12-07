@@ -199,15 +199,10 @@ def cambiar_estado():
             input("\nEnter para salir")
             return   
     elif select == "3":
-        if not mensajeria_estado[6]:
-            mensajero = mensajeros_gui.buscar_mensajero(True)
-            if mensajero:
-                mensajerias.actualizar_mensajeria(mensajeria_id, 'mensajero_id', mensajero[0])
-                mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')
-            else:
-                print("\nOperacion cancelada")
-                input("\nEnter para salir")
-                return   
+        if mensajeria_estado[2] == 'Pendiente':        
+            print("\nOperacion cancelada, debe enviar primero la mensajeria antes de ser entregada")
+            input("\nEnter para salir")
+            return   
         else:
             mensajerias.actualizar_mensajeria(mensajeria_id, 'estado', 'Entregado')                      
     elif select == "4":
@@ -224,7 +219,7 @@ def cambiar_estado():
     else:
         print("\nOpcion no valida")
         input("\nEnter para salir")
-
+        return
     print("\nEstado cambiado correctamente")
     input("\nEnter para continuar")
 
