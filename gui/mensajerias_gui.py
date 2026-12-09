@@ -70,7 +70,7 @@ def opcion_mensajeria(productos_mensajeria=None, es_actualizar=False, mensajeria
                 input("Enter para continuar")
                 break
             if es_actualizar:
-                guardar_actualizacion_mensajeria(productos_mensajeria, mensajeria_id)
+                guardar_actualizacion_mensajeria(productos_mensajeria, mensajeria_id, cliente)
             else:
                 guardar_mensajeria(productos_mensajeria, cliente)
             productos_mensajeria.clear()
@@ -85,36 +85,48 @@ def opcion_mensajeria(productos_mensajeria=None, es_actualizar=False, mensajeria
             print("\nOpcion no valida")
             input('\nEnter para continuar')
  
-def guardar_actualizacion_mensajeria(productos_mensajeria, mensajeria_id):
-    
+def guardar_actualizacion_mensajeria(productos_mensajeria, mensajeria_id, cliente):
     productos_originales = mensajerias.listar_detalle_mensajerias(mensajeria_id)
- 
+
+    original = {}
     for producto in productos_originales:
-        stock = productos.buscar_stock(producto[0])[0]
-        productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock + producto[5]
-        )   
-        movimientos.crear_movimiento_inventario(producto[0], 'Mensajeria', mensajeria_id, producto[5], 'Actualizacion de la mensajeria')
-  
-    mensajerias.eliminar_detalle_mensajerias(mensajeria_id)
+        id_producto = producto[0]
+        cantidad = producto[5]
+        original[id_producto] = cantidad
 
-    total = 0
-
-    # descontar stock de los productos nuevos
+    nuevo= {}
     for producto in productos_mensajeria:
-
-        stock = productos.buscar_stock(producto[0])[0]
+        id_producto = producto[0]
+        cantidad = producto[5]
+        nuevo[id_producto] = cantidad
+    
+    todos_los_productos = set(original) | set(nuevo)
+    for id_producto in todos_los_productos:
+        cantidad_original = original.get(id_producto, 0)
+        cantidad_nueva = nuevo.get(id_producto, 0)
+        diferencia = cantidad_original - cantidad_nueva
+        stock_actual = productos.buscar_stock(id_producto)[0]
+        nuevo_stock = stock_actual + diferencia
 
         productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock - producto[5]
+            id_producto,
+            "stock",
+            nuevo_stock
         )
-
-        movimientos.crear_movimiento_inventario(producto[0], 'Mensajeria', mensajeria_id, -producto[5], 'Actualizacion de la mensajeria')
-
+        
+        if diferencia != 0:
+            movimientos.crear_movimiento_inventario(
+                id_producto,
+                "Mensajeria",
+                mensajeria_id,
+                diferencia,
+                "Actualización de mensajeria"
+            )
+            
+    mensajerias.eliminar_detalle_mensajerias(mensajeria_id)
+    
+    total = 0
+    for producto in productos_mensajeria:
         mensajerias.detalle_mensajerias(
             mensajeria_id,
             producto[0],
@@ -122,10 +134,13 @@ def guardar_actualizacion_mensajeria(productos_mensajeria, mensajeria_id):
             producto[2],
             producto[4]
         )
-
         total += producto[2] * producto[5]
 
     mensajerias.actualizar_mensajeria(mensajeria_id, 'total', total)
+    
+    mensaj = mensajerias.buscar_mensajeria(mensajeria_id)
+    if mensaj[3] != cliente[5]:
+        mensajerias.actualizar_mensajeria(mensajeria_id, "costo_mensajeria", cliente[5])
 
     print("\nMensajeria actualizada correctamente")
     input("\nEnter para continuar")   

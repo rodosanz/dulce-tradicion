@@ -252,37 +252,48 @@ def editar_pedido():
     es_actualizar = True
     opcion_pedido(lista_pedido, es_actualizar, pedido_id)
  
-def guardar_actualizacion_pedido(productos_compra, pedido_id):
-    
+def guardar_actualizacion_pedido(productos_pedido, pedido_id):
     productos_originales = pedidos.listar_detalle_pedidos(pedido_id)
- 
-    for producto in productos_originales:
-        stock = productos.buscar_stock(producto[0])[0]
-        productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock + producto[5]
-        )   
-        movimientos.crear_movimiento_inventario(producto[0], 'Venta', pedido_id, producto[5], 'Actualizacion del pedido')
 
-  
+    original = {}
+    for producto in productos_originales:
+        id_producto = producto[0]
+        cantidad = producto[5]
+        original[id_producto] = cantidad
+
+    nuevo= {}
+    for producto in productos_pedido:
+        id_producto = producto[0]
+        cantidad = producto[5]
+        nuevo[id_producto] = cantidad
+    
+    todos_los_productos = set(original) | set(nuevo)
+    for id_producto in todos_los_productos:
+        cantidad_original = original.get(id_producto, 0)
+        cantidad_nueva = nuevo.get(id_producto, 0)
+        diferencia = cantidad_original - cantidad_nueva
+        stock_actual = productos.buscar_stock(id_producto)[0]
+        nuevo_stock = stock_actual + diferencia
+
+        productos.actualizar_producto(
+            id_producto,
+            "stock",
+            nuevo_stock
+        )
+        
+        if diferencia != 0:
+            movimientos.crear_movimiento_inventario(
+                id_producto,
+                "Venta",
+                pedido_id,
+                diferencia,
+                "Actualización de pedido"
+            )
+            
     pedidos.eliminar_detalle_pedido(pedido_id)
 
     total = 0
-
-    # descontar stock de los productos nuevos
-    for producto in productos_compra:
-
-        stock = productos.buscar_stock(producto[0])[0]
-
-        productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock - producto[5]
-        )
-        
-        movimientos.crear_movimiento_inventario(producto[0], 'Venta', pedido_id, -producto[5], 'Actualizacion del pedido')
-
+    for producto in productos_pedido:
         pedidos.crear_detalle_pedido(
             pedido_id,
             producto[0],
@@ -290,7 +301,6 @@ def guardar_actualizacion_pedido(productos_compra, pedido_id):
             producto[2],
             producto[4]
         )
-
         total += producto[2] * producto[5]
 
     pedidos.actualizar_pedido(pedido_id, 'total', total)
