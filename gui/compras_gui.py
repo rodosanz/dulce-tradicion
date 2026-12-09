@@ -189,38 +189,52 @@ def actualizar_compra():
 
     es_actualizar = True
     opcion_compra(lista_compra, es_actualizar, compra_id)
-    
+         
 def guardar_actualizacion(productos_compra, compra_id):
-   
     productos_originales = compras.listar_detalle_compra(compra_id)
- 
+
+    original = {}
     for producto in productos_originales:
-        stock = productos.buscar_stock(producto[0])[0]
+        id_producto = producto[0]
+        cantidad = producto[5]
+        original[id_producto] = cantidad
+
+    nuevo= {}
+    for producto in productos_compra:
+        id_producto = producto[0]
+        cantidad = producto[5]
+        nuevo[id_producto] = cantidad
+    
+    todos_los_productos = set(original) | set(nuevo)
+    for id_producto in todos_los_productos:
+        cantidad_original = original.get(id_producto, 0)
+        cantidad_nueva = nuevo.get(id_producto, 0)
+        diferencia = cantidad_nueva - cantidad_original
+        stock_actual = productos.buscar_stock(id_producto)[0]
+        nuevo_stock = stock_actual + diferencia
+        if nuevo_stock < 0:
+            print(f"\nNo se puede actualizar la compra.\nEl producto de ID-{id_producto} quedaria con stock negativo.")
+            input("\nEnter para salir")
+            return
         productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock - producto[5]
-        )  
-        movimientos.crear_movimiento_inventario(producto[0], 'Compra', compra_id, -producto[5], 'Actualizacion de la compra')
- 
-  
+            id_producto,
+            "stock",
+            nuevo_stock
+        )
+        
+        if diferencia != 0:
+            movimientos.crear_movimiento_inventario(
+                id_producto,
+                "Compra",
+                compra_id,
+                diferencia,
+                "Actualización de compra"
+            )
+            
     compras.eliminar_detalle_compra(compra_id)
 
     total = 0
-
-    # aumentar stock de los productos nuevos
     for producto in productos_compra:
-
-        stock = productos.buscar_stock(producto[0])[0]
-
-        productos.actualizar_producto(
-            producto[0],
-            'stock',
-            stock + producto[5]
-        )
-        
-        movimientos.crear_movimiento_inventario(producto[0], 'Compra', compra_id, producto[5], 'Actualizacion de la compra')
-
         compras.crear_detalle_compra(
             compra_id,
             producto[0],
@@ -234,4 +248,3 @@ def guardar_actualizacion(productos_compra, compra_id):
 
     print("\nPedido actualizado correctamente")
     input("\nEnter para continuar")
-     
