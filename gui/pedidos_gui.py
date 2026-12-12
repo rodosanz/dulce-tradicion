@@ -325,6 +325,33 @@ def estado_pedido():
         print("\nEl pedido esta cancelado")
         input("\nEnter para salir")
         return
+    
+    if pedido_estado[2]:
+        cliente = clientes.buscar_cliente_id(pedido_estado[2])
+        print("\n==============================")
+        print(f"""ID: {cliente[0]}
+Nombre: {cliente[2]}
+Telefono: {cliente[1]}
+Direccion: {cliente[3]}
+Observaciones: {cliente[4]}
+Precio de mensajeria: {cliente[5]}""")    
+        print("===============================\n")
+    
+    lista_detalle = pedidos.listar_detalle_pedidos(pedido_id)
+    lista = []
+    total = 0
+    for detalle in lista_detalle:
+        producto_id, nombre, precio, stock, precio_compra, cantidad = detalle
+        subtotal = cantidad * precio
+        total += subtotal
+        lista.append([producto_id, nombre, cantidad, precio, subtotal])
+    print(tabulate( 
+        lista,
+        headers=['Producto_ID', 'Nombre', 'Cantidad', 'Precio_Unitario', 'Subtotal'],
+        tablefmt='rounded_grid'
+    ))
+    print("\nTotal: $", total)    
+    
     print("\n1. Pendiente")
     print("2. Entregado")
     print("3. Cancelado")

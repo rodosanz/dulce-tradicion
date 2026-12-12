@@ -196,7 +196,34 @@ def cambiar_estado():
         print("\nLa mensajeria esta cancelada")
         input("\nEnter para salir")
         return
-    print("""1. Pendiente
+
+    cliente = clientes.buscar_cliente_id(mensajeria_estado[1])
+
+    print("\n==============================")
+    print(f"""ID: {cliente[0]}
+Nombre: {cliente[2]}
+Telefono: {cliente[1]}
+Direccion: {cliente[3]}
+Observaciones: {cliente[4]}
+Precio de mensajeria: {cliente[5]}""")    
+    print("===============================\n")
+    
+    lista_detalle = mensajerias.listar_detalle_mensajerias(mensajeria_id)
+    lista = []
+    total = 0
+    for detalle in lista_detalle:
+        producto_id, nombre, precio, stock, precio_compra, cantidad = detalle
+        subtotal = cantidad * precio
+        total += subtotal
+        lista.append([producto_id, nombre, cantidad, precio, subtotal])
+    print(tabulate( 
+        lista,
+        headers=['Producto_ID', 'Nombre', 'Cantidad', 'Precio_Unitario', 'Subtotal'],
+        tablefmt='rounded_grid'
+    ))
+    print("\nTotal: $", total)
+
+    print("""\n1. Pendiente
 2. Enviada
 3. Entregada
 4. Cancelada""")
