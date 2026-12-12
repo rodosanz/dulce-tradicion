@@ -394,5 +394,9 @@ def editar_mensajeria():
     for producto in productos_mensajeria:
         lista_mensajeria.append(list(producto))
 
+    for producto in lista_mensajeria:
+        stock = productos.buscar_stock(producto[0])[0]
+        producto[3] = stock + producto[5]
+
     es_actualizar = True
     opcion_mensajeria(lista_mensajeria, es_actualizar, mensajeria_id)

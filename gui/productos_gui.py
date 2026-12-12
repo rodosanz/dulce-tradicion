@@ -42,7 +42,7 @@ def agregar_producto(productos_pedido, es_venta=True):
         input("Enter para continuar")  
         return      
     if cantidad > 0:
-        if es_venta and cantidad <= productos.buscar_stock(producto[0])[0]:
+        if es_venta and cantidad <= producto[3]:
             producto.append(cantidad)
         elif not es_venta:
             producto.append(cantidad)
